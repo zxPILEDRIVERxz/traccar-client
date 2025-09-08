@@ -21,7 +21,6 @@ class ConfigurationService {
     await _applyIntParameter(parameters, Preferences.heartbeat);
     await _applyIntParameter(parameters, Preferences.fastestInterval);
     await _applyBoolParameter(parameters, Preferences.buffer);
-    await _applyBoolParameter(parameters, Preferences.wakelock);
     await _applyBoolParameter(parameters, Preferences.stopDetection);
     await bg.BackgroundGeolocation.setConfig(Preferences.geolocationConfig());
   }

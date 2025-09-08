@@ -18,7 +18,6 @@ class Preferences {
   static const String heartbeat = 'heartbeat';
   static const String fastestInterval = 'fastest_interval';
   static const String buffer = 'buffer';
-  static const String wakelock = 'wakelock';
   static const String stopDetection = 'stop_detection';
 
   static const String lastTimestamp = 'lastTimestamp';
@@ -34,7 +33,7 @@ class Preferences {
       cacheOptions: SharedPreferencesWithCacheOptions(
         allowList: {
           id, url, accuracy, distance, interval, angle, heartbeat,
-          fastestInterval, buffer,  wakelock, stopDetection,
+          fastestInterval, buffer, stopDetection,
           lastTimestamp, lastLatitude, lastLongitude, lastHeading,
           'device_id_preference', 'server_url_preference', 'accuracy_preference',
           'frequency_preference', 'distance_preference', 'buffer_preference',
@@ -78,7 +77,7 @@ class Preferences {
     final fastestLocationUpdateInterval = (instance.getInt(fastestInterval) ?? 30) * 1000;
     final heartbeatInterval = instance.getInt(heartbeat) ?? 0;
     return bg.Config(
-      isMoving: true,
+      isMoving: false,
       enableHeadless: true,
       stopOnTerminate: false,
       startOnBoot: true,
@@ -105,6 +104,10 @@ class Preferences {
       disableStopDetection: instance.getBool(stopDetection) == false,
       pausesLocationUpdatesAutomatically: Platform.isIOS ? !(isHighestAccuracy || instance.getBool(stopDetection) == false) : null,
       fastestLocationUpdateInterval: fastestLocationUpdateInterval,
+      activityRecognitionInterval: 15000, // 15s in background
+      minimumActivityRecognitionConfidence: 75,
+      stopDetectionDelay: 3, // 3 min delay in background
+      disableMotionActivityUpdates: false,
       backgroundPermissionRationale: bg.PermissionRationale(
         title: 'Allow {applicationName} to access this device\'s location in the background',
         message: 'For reliable tracking, please enable {backgroundPermissionOptionLabel} location access.',
