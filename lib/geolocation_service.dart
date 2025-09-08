@@ -52,11 +52,20 @@ class GeolocationService {
   }
 
   static Future<void> onHeartbeat(bg.HeartbeatEvent event) async {
-    await bg.BackgroundGeolocation.getCurrentPosition(samples: 1, persist: true, extras: {'heartbeat': true});
+    try {
+      await bg.BackgroundGeolocation.getCurrentPosition(samples: 1, persist: true, maximumAge: 60000, extras: {'heartbeat': true});
+    } catch (error) {
+      developer.log('Heartbeat: Failed to get fresh location', error: error);
+    }
+    try {
+      await bg.BackgroundGeolocation.sync();
+    } catch (error) {
+      developer.log('Failed to send location', error: error);
+    }
   }
 
   static Future<void> onLocation(bg.Location location) async {
-    LocationCache.set(location);
+    //LocationCache.set(location);
     try {
       await bg.BackgroundGeolocation.sync();
     } catch (error) {
