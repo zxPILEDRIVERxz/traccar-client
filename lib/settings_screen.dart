@@ -6,7 +6,6 @@ import 'package:flutter_background_geolocation/flutter_background_geolocation.da
 import 'package:traccar_client/main.dart';
 import 'package:traccar_client/password_service.dart';
 import 'package:traccar_client/qr_code_screen.dart';
-import 'package:wakelock_partial_android/wakelock_partial_android.dart';
 
 import 'l10n/app_localizations.dart';
 import 'preferences.dart';
@@ -201,23 +200,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onChanged: (value) async {
                 await Preferences.instance.setBool(Preferences.buffer, value);
                 await bg.BackgroundGeolocation.setConfig(Preferences.geolocationConfig());
-                setState(() {});
-              },
-            ),
-          if (advanced && Platform.isAndroid)
-            SwitchListTile(
-              title: Text(AppLocalizations.of(context)!.wakelockLabel),
-              value: Preferences.instance.getBool(Preferences.wakelock) ?? false,
-              onChanged: (value) async {
-                await Preferences.instance.setBool(Preferences.wakelock, value);
-                if (value) {
-                  final state = await bg.BackgroundGeolocation.state;
-                  if (state.isMoving == true) {
-                    WakelockPartialAndroid.acquire();
-                  }
-                } else {
-                  WakelockPartialAndroid.release();
-                }
                 setState(() {});
               },
             ),

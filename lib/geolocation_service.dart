@@ -15,7 +15,7 @@ class GeolocationService {
       await bg.BackgroundGeolocation.registerHeadlessTask(headlessTask);
     }
 //     bg.BackgroundGeolocation.onEnabledChange(onEnabledChange);
-//     bg.BackgroundGeolocation.onMotionChange(onMotionChange);
+    bg.BackgroundGeolocation.onMotionChange(onMotionChange);
     bg.BackgroundGeolocation.onHeartbeat(onHeartbeat);
     bg.BackgroundGeolocation.onLocation(onLocation, (bg.LocationError error) {
       developer.log('Location error', error: error);
@@ -30,34 +30,37 @@ class GeolocationService {
 //     }
 //   }
 //
-//   static Future<void> onMotionChange(bg.Location location) async {
-//     if (Preferences.instance.getBool(Preferences.wakelock) ?? false) {
-//       if (location.isMoving) {
-//         await WakelockPartialAndroid.acquire();
-//       } else {
-//         await WakelockPartialAndroid.release();
-//       }
-//     }
-//   }
+  static Future<void> onMotionChange(bg.Location location) async {
+    if (location.isMoving) {
+      print('Device is moving. Increasing accuracy and reducing distanceFilter.');
+      // Change config for high-accuracy tracking while moving
+      bg.BackgroundGeolocation.setConfig(bg.Config(
+        desiredAccuracy: bg.Config.DESIRED_ACCURACY_HIGH,
+        activityRecognitionInterval: 10000, // 10s in foreground
+        //distanceFilter: 10, // Track every 10 meters
+        // You can add other configurations here like interval and preventSuspend
+      ));
+    } else {
+      print('Device is stationary. Reducing accuracy and increasing distanceFilter to save battery.');
+      // Change config for low-power tracking while stationary
+      bg.BackgroundGeolocation.setConfig(bg.Config(
+        desiredAccuracy: bg.Config.DESIRED_ACCURACY_MEDIUM,
+        activityRecognitionInterval: 15000, // 15s in background
+        //distanceFilter: 100, // Wait 100 meters before a location update
+      ));
+    }
+  }
 
   static Future<void> onHeartbeat(bg.HeartbeatEvent event) async {
     await bg.BackgroundGeolocation.getCurrentPosition(samples: 1, persist: true, extras: {'heartbeat': true});
   }
 
   static Future<void> onLocation(bg.Location location) async {
-    if (_shouldDelete(location)) {
-      try {
-        await bg.BackgroundGeolocation.destroyLocation(location.uuid);
-      } catch(error) {
-        developer.log('Failed to delete location', error: error);
-      }
-    } else {
-      LocationCache.set(location);
-      try {
-        await bg.BackgroundGeolocation.sync();
-      } catch (error) {
-        developer.log('Failed to send location', error: error);
-      }
+    LocationCache.set(location);
+    try {
+      await bg.BackgroundGeolocation.sync();
+    } catch (error) {
+      developer.log('Failed to send location', error: error);
     }
   }
 
@@ -113,9 +116,9 @@ class GeolocationService {
 void headlessTask(bg.HeadlessEvent headlessEvent) async {
   await Preferences.init();
   switch (headlessEvent.name) {
-    case bg.Event.ENABLEDCHANGE:
-      await GeolocationService.onEnabledChange(headlessEvent.event);
-      break;
+    // case bg.Event.ENABLEDCHANGE:
+    //   await GeolocationService.onEnabledChange(headlessEvent.event);
+    //   break;
     case bg.Event.MOTIONCHANGE:
       await GeolocationService.onMotionChange(headlessEvent.event);
       break;
