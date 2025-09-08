@@ -93,8 +93,8 @@ class Preferences {
       params: {
         'device_id': instance.getString(id),
       },
-      distanceFilter: isHighestAccuracy ? 0 : instance.getInt(distance)?.toDouble(),
-      locationUpdateInterval: isHighestAccuracy ? 0 : (locationUpdateInterval > 0 ? locationUpdateInterval : null),
+      distanceFilter: instance.getInt(distance)?.toDouble(),
+      locationUpdateInterval: (locationUpdateInterval > 0 ? locationUpdateInterval : null),
       heartbeatInterval: heartbeatInterval > 0 ? heartbeatInterval : null,
       maxRecordsToPersist: instance.getBool(buffer) != false ? -1 : 1,
       logLevel: bg.Config.LOG_LEVEL_VERBOSE,
@@ -104,7 +104,7 @@ class Preferences {
       disableElasticity: true,
       disableStopDetection: instance.getBool(stopDetection) == false,
       pausesLocationUpdatesAutomatically: Platform.isIOS ? !(isHighestAccuracy || instance.getBool(stopDetection) == false) : null,
-      fastestLocationUpdateInterval: isHighestAccuracy ? 0 : fastestLocationUpdateInterval,
+      fastestLocationUpdateInterval: fastestLocationUpdateInterval,
       backgroundPermissionRationale: bg.PermissionRationale(
         title: 'Allow {applicationName} to access this device\'s location in the background',
         message: 'For reliable tracking, please enable {backgroundPermissionOptionLabel} location access.',

@@ -6,7 +6,7 @@ import 'dart:math';
 import 'package:flutter_background_geolocation/flutter_background_geolocation.dart' as bg;
 import 'package:traccar_client/location_cache.dart';
 import 'package:traccar_client/preferences.dart';
-import 'package:wakelock_partial_android/wakelock_partial_android.dart';
+// import 'package:wakelock_partial_android/wakelock_partial_android.dart';
 
 class GeolocationService {
   static Future<void> init() async {
@@ -14,31 +14,31 @@ class GeolocationService {
     if (Platform.isAndroid) {
       await bg.BackgroundGeolocation.registerHeadlessTask(headlessTask);
     }
-    bg.BackgroundGeolocation.onEnabledChange(onEnabledChange);
-    bg.BackgroundGeolocation.onMotionChange(onMotionChange);
+//     bg.BackgroundGeolocation.onEnabledChange(onEnabledChange);
+//     bg.BackgroundGeolocation.onMotionChange(onMotionChange);
     bg.BackgroundGeolocation.onHeartbeat(onHeartbeat);
     bg.BackgroundGeolocation.onLocation(onLocation, (bg.LocationError error) {
       developer.log('Location error', error: error);
     });
   }
 
-  static Future<void> onEnabledChange(bool enabled) async {
-    if (Preferences.instance.getBool(Preferences.wakelock) ?? false) {
-      if (!enabled) {
-        await WakelockPartialAndroid.release();
-      }
-    }
-  }
-
-  static Future<void> onMotionChange(bg.Location location) async {
-    if (Preferences.instance.getBool(Preferences.wakelock) ?? false) {
-      if (location.isMoving) {
-        await WakelockPartialAndroid.acquire();
-      } else {
-        await WakelockPartialAndroid.release();
-      }
-    }
-  }
+//   static Future<void> onEnabledChange(bool enabled) async {
+//     if (Preferences.instance.getBool(Preferences.wakelock) ?? false) {
+//       if (!enabled) {
+//         await WakelockPartialAndroid.release();
+//       }
+//     }
+//   }
+//
+//   static Future<void> onMotionChange(bg.Location location) async {
+//     if (Preferences.instance.getBool(Preferences.wakelock) ?? false) {
+//       if (location.isMoving) {
+//         await WakelockPartialAndroid.acquire();
+//       } else {
+//         await WakelockPartialAndroid.release();
+//       }
+//     }
+//   }
 
   static Future<void> onHeartbeat(bg.HeartbeatEvent event) async {
     await bg.BackgroundGeolocation.getCurrentPosition(samples: 1, persist: true, extras: {'heartbeat': true});
@@ -71,10 +71,10 @@ class GeolocationService {
     final isHighestAccuracy = Preferences.instance.getString(Preferences.accuracy) == 'highest';
     final duration = DateTime.parse(location.timestamp).difference(DateTime.parse(lastLocation.timestamp)).inSeconds;
 
-    if (!isHighestAccuracy) {
-      final fastestInterval = Preferences.instance.getInt(Preferences.fastestInterval);
-      if (fastestInterval != null && duration < fastestInterval) return true;
-    }
+//     if (!isHighestAccuracy) {
+//       final fastestInterval = Preferences.instance.getInt(Preferences.fastestInterval);
+//       if (fastestInterval != null && duration < fastestInterval) return true;
+//     }
 
     final distance = _distance(lastLocation, location);
 
