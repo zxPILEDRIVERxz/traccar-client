@@ -77,7 +77,7 @@ class Preferences {
     final fastestLocationUpdateInterval = (instance.getInt(fastestInterval) ?? 30) * 1000;
     final heartbeatInterval = instance.getInt(heartbeat) ?? 0;
     return bg.Config(
-      isMoving: false,
+      isMoving: true,
       enableHeadless: true,
       stopOnTerminate: false,
       startOnBoot: true,
@@ -100,14 +100,18 @@ class Preferences {
       logMaxDays: 1,
       locationTemplate: _locationTemplate(),
       preventSuspend: heartbeatInterval > 0,
-      disableElasticity: true,
+      //disableElasticity: true,
       disableStopDetection: instance.getBool(stopDetection) == false,
       pausesLocationUpdatesAutomatically: Platform.isIOS ? !(isHighestAccuracy || instance.getBool(stopDetection) == false) : null,
       fastestLocationUpdateInterval: fastestLocationUpdateInterval,
       activityRecognitionInterval: 15000, // 15s in background
       minimumActivityRecognitionConfidence: 75,
-      stopDetectionDelay: 3, // 3 min delay in background
+      stopTimeout: 2,
+      stopDetectionDelay: 1,
+      // Motion detection optimizations
+      motionTriggerDelay: 0, // No delay for motion trigger
       disableMotionActivityUpdates: false,
+      useSignificantChangesOnly: false,
       backgroundPermissionRationale: bg.PermissionRationale(
         title: 'Allow {applicationName} to access this device\'s location in the background',
         message: 'For reliable tracking, please enable {backgroundPermissionOptionLabel} location access.',
@@ -116,6 +120,8 @@ class Preferences {
       ),
       notification: bg.Notification(
         smallIcon: 'drawable/ic_stat_notify',
+        text: "Active",
+        sticky: true,
         priority: bg.Config.NOTIFICATION_PRIORITY_LOW,
       ),
       showsBackgroundLocationIndicator: false,
